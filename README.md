@@ -3,6 +3,7 @@
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6?logo=windows)
 ![Framework](https://img.shields.io/badge/.NET-8.0%20WPF-512BD4?logo=dotnet)
 ![Version](https://img.shields.io/badge/Version-1.0.2-brightgreen)
+![License](https://img.shields.io/badge/License-GPL--3.0-blue)
 
 一款基于 **.NET 8 + WPF** 开发的 Windows 桌面端 TikTok 短剧浏览、解析、下载与本地媒体库管理工具。提供原生中文界面，内置 WebView2 会话登录、多线程并发下载队列、元数据/封面/简介保存，以及基于 FFmpeg 的本地视频合并与 H.264 转码能力。
 
@@ -139,7 +140,7 @@ ShortDramaCN/
 - **Microsoft Edge WebView2 SDK**
 - **.NET 8 / WPF**（MIT）
 
-> **开源协议**：建议在仓库根目录添加 `LICENSE` 文件（如 MIT 或 GPL-3.0；若随发布包直接分发 GPL 构建的 FFmpeg 二进制文件，请注意遵循 GPL-3.0 分发条款）。
+本项目基于 **[GNU General Public License v3.0 (GPL-3.0)](LICENSE)** 协议开源。随 Windows 安装包分发的 FFmpeg（GPL 构建）及其他第三方组件均遵守其各自许可条款。
 
 ---
 
