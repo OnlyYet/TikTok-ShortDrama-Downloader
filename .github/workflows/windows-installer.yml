@@ -1,0 +1,90 @@
+name: Windows installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          $compiler = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $compiler)) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed' }
+          }
+          $lang = 'C:\Program Files (x86)\Inno Setup 6\Languages\ChineseSimplified.isl'
+          if (!(Test-Path $lang)) {
+            Invoke-WebRequest 'https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/ChineseSimplified.isl' -OutFile $lang
+          }
+      - name: Verify download log cleanup
+        shell: pwsh
+        run: dotnet run --project checks/DownloadLogChecks.csproj --configuration Release
+      - name: Build installer
+        shell: pwsh
+        run: ./package-release.ps1
+      - name: Verify embedded application and installer icons
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $reference = [System.Drawing.Icon]::new((Resolve-Path 'Assets/AppIcon.ico').Path, 32, 32)
+          $expected = $reference.ToBitmap()
+          foreach ($file in @('artifacts/publish/ShortDramaCN.exe', 'artifacts/ShortDramaCN-Setup-1.0.2-x64.exe')) {
+            $actualIcon = [System.Drawing.Icon]::ExtractAssociatedIcon((Resolve-Path $file).Path)
+            if ($null -eq $actualIcon) { throw "No icon embedded in $file" }
+            $actual = $actualIcon.ToBitmap()
+            if ($actual.Size -ne $expected.Size) { throw "Unexpected icon size in $file" }
+            $matches = 0
+            for ($y = 0; $y -lt 32; $y++) {
+              for ($x = 0; $x -lt 32; $x++) {
+                if ($actual.GetPixel($x, $y).ToArgb() -eq $expected.GetPixel($x, $y).ToArgb()) { $matches++ }
+              }
+            }
+            if ($matches -lt 950) { throw "Embedded icon differs from the new application icon: $file ($matches/1024 matching pixels)" }
+            $actual.Dispose()
+            $actualIcon.Dispose()
+          }
+          $expected.Dispose()
+          $reference.Dispose()
+      - name: Verify install, launch and uninstall
+        shell: pwsh
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP 'ShortDramaCN-Smoke'
+          $installer = (Resolve-Path 'artifacts/ShortDramaCN-Setup-1.0.2-x64.exe').Path
+          $install = Start-Process $installer -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$target`"" -PassThru -Wait
+          if ($install.ExitCode -ne 0) { throw "Install failed: $($install.ExitCode)" }
+          foreach ($file in @('ShortDramaCN.exe', 'ShortDramaCN.dll', 'coreclr.dll', 'tools\ffmpeg.exe', 'tools\yt-dlp.exe', 'THIRD-PARTY-NOTICES.txt')) {
+            if (!(Test-Path (Join-Path $target $file))) { throw "Missing $file" }
+          }
+          & (Join-Path $target 'tools\ffmpeg.exe') -version
+          if ($LASTEXITCODE -ne 0) { throw 'FFmpeg failed' }
+          & (Join-Path $target 'tools\yt-dlp.exe') --version
+          if ($LASTEXITCODE -ne 0) { throw 'yt-dlp failed' }
+          $app = Start-Process (Join-Path $target 'ShortDramaCN.exe') -PassThru
+          Start-Sleep -Seconds 12
+          $app.Refresh()
+          if ($app.HasExited) { throw "App exited early: $($app.ExitCode)" }
+          Stop-Process -Id $app.Id -Force
+          $uninstall = Start-Process (Join-Path $target 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru -Wait
+          if ($uninstall.ExitCode -ne 0) { throw 'Uninstall failed' }
+          if (Test-Path (Join-Path $target 'ShortDramaCN.exe')) { throw 'Uninstall left app executable' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShortDramaCN-Windows-x64-Installer
+          path: |
+            artifacts/ShortDramaCN-Setup-*.exe
+            artifacts/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30

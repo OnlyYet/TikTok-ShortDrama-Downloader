@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>ShortDramaCN</AssemblyName>
+    <RootNamespace>ShortDramaCN</RootNamespace>
+    <PlatformTarget>x64</PlatformTarget>
+    <Version>1.0.2</Version>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\AppIcon.ico" />
+    <Resource Include="Assets\AppIcon.png" />
+    <Content Include="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4191.47" />
+    <Content Include="licenses\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="tools\*.exe" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Remove="artifacts\**;releases\**;checks\**" />
+    <Page Remove="artifacts\**;releases\**" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,29 @@
+短剧下载器（中文独立版）— 第三方组件说明
+========================================
+
+本文件说明中文版使用的第三方工具与依赖。各组件继续适用其各自许可。
+
+1. FFmpeg（tools/ffmpeg.exe）
+   作为独立进程用于合并与转码。构建脚本从 BtbN 官方构建仓库下载 GPL 构建。
+   许可文本：licenses/GPL-3.0.txt。
+   工具构建、版本、来源和 SHA-256 记录：licenses/TOOL-VERSIONS.txt。
+
+2. yt-dlp（tools/yt-dlp.exe）
+   作为独立进程用于下载与元数据读取。
+   yt-dlp 自身的许可：licenses/yt-dlp-UNLICENSE.txt。
+   Windows 打包组件的许可：licenses/yt-dlp-THIRD_PARTY_LICENSES.txt，
+   以及 licenses/GPL-3.0.txt；构建记录见 licenses/TOOL-VERSIONS.txt。
+
+3. Microsoft Edge WebView2 SDK
+   用于 TikTok 网页登录与浏览器会话。
+   许可文本：licenses/WebView2-SDK-LICENSE.txt 和 WebView2-SDK-NOTICE.txt。
+   WebView2 Runtime 需在系统中安装，此发布包不包含浏览器 Runtime。
+
+4. .NET / WPF
+   中文版针对 .NET 8 Windows Desktop 构建，安装包自带 .NET 8 Windows Desktop 运行时。
+   随附 MIT 许可文本见 licenses/dotnet-runtime-LICENSE.txt 和
+   licenses/dotnet-windowsdesktop-LICENSE.txt。
+
+licenses 目录同时保留来源工作区随附的许可材料。WPF UI 和 Bouncy Castle
+属于原版依赖，未被中文版应用代码引用；它们的材料不代表中文版使用了这些库。
+来源工具版本记录中出现的原软件名称不代表中文独立版的应用版本。

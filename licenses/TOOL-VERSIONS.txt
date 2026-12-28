@@ -1,0 +1,2 @@
+构建时由 packaging/prepare-tools.ps1 生成本次实际使用的工具版本和 SHA256。
+固定下载来源与校验值见该脚本。
