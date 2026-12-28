@@ -113,6 +113,22 @@ This project is licensed under the **[GNU General Public License v3.0 (GPL-3.0)]
 
 ---
 
+## ☕ Support / Buy Me a Coffee
+
+This project is completely free and open-source. If it saves you time, voluntary crypto donations are warmly appreciated!
+
+| Coin | Network | Address |
+| :--- | :--- | :--- |
+| **USDT** | **BNB Smart Chain (BEP-20)** | `0x4464055e6e6317fec6c301dea7376a8cfc285bd9` |
+
+<p align="center">
+  <img src="docs/images/usdt-bep20.jpg" alt="USDT BEP-20 Donation QR Code" width="240"/>
+</p>
+
+> **Note**: Please make sure to select the **BNB Smart Chain (BEP-20)** network when sending USDT. Do not send NFTs to this address.
+
+---
+
 ## ⚠️ Disclaimer
 
 - This project is intended strictly for personal learning, technical research, and local media management.

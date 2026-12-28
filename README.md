@@ -156,18 +156,25 @@ ShortDramaCN/
 
 <table>
   <tr>
-    <td align="center" width="50%">
+    <td align="center" width="33%">
       <strong>QQ 交流群：漫剧下载交流群</strong><br/>
       群号：<code>1084163432</code><br/><br/>
-      <img src="docs/images/qq-group.jpg" alt="QQ 交流群二维码" width="240"/>
+      <img src="docs/images/qq-group.jpg" alt="QQ 交流群二维码" width="210"/>
     </td>
-    <td align="center" width="50%">
+    <td align="center" width="33%">
       <strong>微信赞赏（请作者喝杯咖啡 ☕）</strong><br/>
       自愿赞赏，感谢支持！<br/><br/>
-      <img src="docs/images/wechat-pay.jpg" alt="微信赞赏二维码" width="240"/>
+      <img src="docs/images/wechat-pay.jpg" alt="微信赞赏二维码" width="210"/>
+    </td>
+    <td align="center" width="33%">
+      <strong>USDT 赞赏（BSC / BEP-20）</strong><br/>
+      请务必选择 <code>BEP-20</code> 网络<br/><br/>
+      <img src="docs/images/usdt-bep20.jpg" alt="USDT BEP-20 收款二维码" width="210"/>
     </td>
   </tr>
 </table>
+
+- **USDT（BNB Smart Chain / BEP-20）收款地址**：`0x4464055e6e6317fec6c301dea7376a8cfc285bd9`（仅支持 BEP-20 网络，请勿转入 NFT）
 
 ---
 
