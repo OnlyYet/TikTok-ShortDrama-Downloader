@@ -6,7 +6,7 @@
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6?logo=windows)
 ![Framework](https://img.shields.io/badge/.NET-8.0%20WPF-512BD4?logo=dotnet)
-![Version](https://img.shields.io/badge/Version-1.0.2-brightgreen)
+![Version](https://img.shields.io/badge/Version-1.0.3-brightgreen)
 ![License](https://img.shields.io/badge/License-GPL--3.0-blue)
 
 一款基于 **.NET 8 + WPF** 开发的 Windows 桌面端 TikTok 短剧浏览、解析、下载与本地媒体库管理工具。提供原生中文界面，内置 WebView2 会话登录、多线程并发下载队列、元数据/封面/简介保存，以及基于 FFmpeg 的本地视频合并与 H.264 转码能力。
@@ -47,7 +47,7 @@
 - **运行环境**：安装包已内嵌 `.NET 8 Desktop Runtime`、`yt-dlp` 与 `FFmpeg`。如系统未安装 Microsoft Edge WebView2 Runtime，安装程序会自动引导联网安装。
 
 ### 获取安装包
-1. 前往本仓库的 **Releases** 页面（或 **Actions → Windows installer** 最新成功构建），下载 `ShortDramaCN-Setup-1.0.2-x64.exe`。
+1. 前往本仓库的 **Releases** 页面（或 **Actions → Windows installer** 最新成功构建），下载 `ShortDramaCN-Setup-1.0.3-x64.exe`。
 2. 运行安装程序，按向导完成安装即可（提供开始菜单快捷方式、可选桌面图标及标准卸载入口）。
 
 > **提示**：安装包目前未进行商业代码签名，Windows SmartScreen 可能会提示“未知发布者”，确认来自官方发布渠道后选择“仍要运行”即可。
@@ -70,7 +70,7 @@ dotnet run --project .\ShortDramaCN.csproj
 .\publish-release.ps1
 
 # 3. 使用 Inno Setup 打包安装程序
-# 输出：artifacts/ShortDramaCN-Setup-1.0.2-x64.exe 与 artifacts/SHA256SUMS.txt
+# 输出：artifacts/ShortDramaCN-Setup-1.0.3-x64.exe 与 artifacts/SHA256SUMS.txt
 .\package-release.ps1
 ```
 

@@ -42,7 +42,8 @@ jobs:
           Add-Type -AssemblyName System.Drawing
           $reference = [System.Drawing.Icon]::new((Resolve-Path 'Assets/AppIcon.ico').Path, 32, 32)
           $expected = $reference.ToBitmap()
-          foreach ($file in @('artifacts/publish/ShortDramaCN.exe', 'artifacts/ShortDramaCN-Setup-1.0.2-x64.exe')) {
+          $installerFile = (Get-ChildItem 'artifacts/ShortDramaCN-Setup-*-x64.exe' | Select-Object -First 1).FullName
+          foreach ($file in @('artifacts/publish/ShortDramaCN.exe', $installerFile)) {
             $actualIcon = [System.Drawing.Icon]::ExtractAssociatedIcon((Resolve-Path $file).Path)
             if ($null -eq $actualIcon) { throw "No icon embedded in $file" }
             $actual = $actualIcon.ToBitmap()
@@ -63,7 +64,7 @@ jobs:
         shell: pwsh
         run: |
           $target = Join-Path $env:RUNNER_TEMP 'ShortDramaCN-Smoke'
-          $installer = (Resolve-Path 'artifacts/ShortDramaCN-Setup-1.0.2-x64.exe').Path
+          $installer = (Get-ChildItem 'artifacts/ShortDramaCN-Setup-*-x64.exe' | Select-Object -First 1).FullName
           $install = Start-Process $installer -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$target`"" -PassThru -Wait
           if ($install.ExitCode -ne 0) { throw "Install failed: $($install.ExitCode)" }
           foreach ($file in @('ShortDramaCN.exe', 'ShortDramaCN.dll', 'coreclr.dll', 'tools\ffmpeg.exe', 'tools\yt-dlp.exe', 'THIRD-PARTY-NOTICES.txt')) {
@@ -96,4 +97,4 @@ jobs:
         shell: pwsh
         run: |
           $tag = $env:GITHUB_REF_NAME
-          gh release create $tag artifacts/ShortDramaCN-Setup-*.exe artifacts/SHA256SUMS.txt --title "ShortDramaCN $tag" --generate-notes
+          gh release create $tag artifacts/ShortDramaCN-Setup-*.exe artifacts/SHA256SUMS.txt --title "ShortDrama Downloader $tag (中文 / English)" --generate-notes

@@ -6,7 +6,7 @@
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6?logo=windows)
 ![Framework](https://img.shields.io/badge/.NET-8.0%20WPF-512BD4?logo=dotnet)
-![Version](https://img.shields.io/badge/Version-1.0.2-brightgreen)
+![Version](https://img.shields.io/badge/Version-1.0.3-brightgreen)
 ![License](https://img.shields.io/badge/License-GPL--3.0-blue)
 
 A Windows desktop TikTok short-drama browser, parser, downloader, and local media library manager built with **.NET 8 + WPF**. Supports **Simplified Chinese and English** UI switching (auto-detects OS language or switches instantly in Settings), built-in WebView2 sign-in, multi-threaded concurrent download queues, automatic cover/synopsis/metadata archiving, and FFmpeg-powered local video merging & H.264 transcoding.
@@ -47,7 +47,7 @@ A Windows desktop TikTok short-drama browser, parser, downloader, and local medi
 - **Runtime**: The installer bundles `.NET 8 Desktop Runtime`, `yt-dlp`, and `FFmpeg`. If Microsoft Edge WebView2 Runtime is missing, the installer automatically downloads it from Microsoft.
 
 ### Get the Installer
-1. Go to the [Releases](https://github.com/OnlyYet/TikTok-ShortDrama-Downloader/releases) page and download `ShortDramaCN-Setup-1.0.2-x64.exe`.
+1. Go to the [Releases](https://github.com/OnlyYet/TikTok-ShortDrama-Downloader/releases) page and download `ShortDramaCN-Setup-1.0.3-x64.exe`.
 2. Run the setup wizard to install (includes Start Menu shortcut, optional Desktop icon, and standard uninstaller).
 
 > **Note**: The installer is currently unsigned, so Windows SmartScreen may show an "Unknown publisher" prompt. Verify it is from the official Releases page and choose **Run anyway**.
@@ -69,7 +69,7 @@ dotnet run --project .\ShortDramaCN.csproj
 # 2. Download verified tools (yt-dlp / FFmpeg) and publish self-contained output
 .\publish-release.ps1
 
-# 3. Build Windows installer (outputs artifacts/ShortDramaCN-Setup-1.0.2-x64.exe & SHA256SUMS.txt)
+# 3. Build Windows installer (outputs artifacts/ShortDramaCN-Setup-1.0.3-x64.exe & SHA256SUMS.txt)
 .\package-release.ps1
 ```
 

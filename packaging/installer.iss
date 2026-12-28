@@ -1,5 +1,5 @@
-#define AppName "短剧下载器"
-#define AppVersion "1.0.2"
+#define AppName "ShortDrama Downloader"
+#define AppVersion "1.0.3"
 
 [Setup]
 AppId={{77D651F6-2365-49CE-A10B-B13CB9F87620}
@@ -25,8 +25,18 @@ SetupLogging=yes
 Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
+[CustomMessages]
+chinesesimplified.CreateDesktopIcon=创建桌面快捷方式
+english.CreateDesktopIcon=Create a desktop shortcut
+chinesesimplified.LaunchApp=启动短剧下载器
+english.LaunchApp=Launch ShortDrama Downloader
+chinesesimplified.WebView2StartFailed=无法启动 WebView2 安装程序，请检查网络后重试。
+english.WebView2StartFailed=Failed to start the WebView2 installer. Please check your internet connection and try again.
+chinesesimplified.WebView2InstallFailed=WebView2 安装未完成。请联网安装 Microsoft Edge WebView2 Runtime 后重试。退出码：
+english.WebView2InstallFailed=WebView2 installation did not complete. Please install Microsoft Edge WebView2 Runtime and try again. Exit code: 
+
 [Tasks]
-Name: "desktopicon"; Description: "创建桌面快捷方式"; Flags: unchecked
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 
 [Files]
 Source: "..\artifacts\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -37,7 +47,7 @@ Name: "{group}\{#AppName}"; Filename: "{app}\ShortDramaCN.exe"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\ShortDramaCN.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\ShortDramaCN.exe"; Description: "启动{#AppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\ShortDramaCN.exe"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
 
 [Code]
 function HasWebView2: Boolean;
@@ -54,8 +64,8 @@ begin
   if not HasWebView2 then begin
     ExtractTemporaryFile('MicrosoftEdgeWebview2Setup.exe');
     if not Exec(ExpandConstant('{tmp}\MicrosoftEdgeWebview2Setup.exe'), '/silent /install', '', SW_HIDE, ewWaitUntilTerminated, ExitCode) then
-      Result := '无法启动 WebView2 安装程序，请检查网络后重试。'
+      Result := CustomMessage('WebView2StartFailed')
     else if not HasWebView2 then
-      Result := 'WebView2 安装未完成。请联网安装 Microsoft Edge WebView2 Runtime 后重试。退出码：' + IntToStr(ExitCode);
+      Result := CustomMessage('WebView2InstallFailed') + IntToStr(ExitCode);
   end;
 end;

@@ -9,7 +9,7 @@ $iscc = if ($compiler) { $compiler.Source } else { "${env:ProgramFiles(x86)}\Inn
 if (!(Test-Path $iscc)) { throw "Install Inno Setup 6 first: https://jrsoftware.org/isdl.php" }
 & $iscc (Join-Path $PSScriptRoot "packaging\installer.iss")
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed: $LASTEXITCODE" }
-$installer = Join-Path $PSScriptRoot "artifacts\ShortDramaCN-Setup-1.0.2-x64.exe"
+$installer = (Get-ChildItem (Join-Path $PSScriptRoot "artifacts\ShortDramaCN-Setup-*-x64.exe") | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1).FullName
 $hash = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
 "$hash  $(Split-Path $installer -Leaf)" | Set-Content (Join-Path $PSScriptRoot "artifacts\SHA256SUMS.txt") -Encoding ascii
 Write-Host "Installer: $installer"
