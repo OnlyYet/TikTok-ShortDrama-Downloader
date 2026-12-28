@@ -25,7 +25,10 @@ public sealed partial class MainViewModel
     public string SelectedRegion => _settings.BrowseRegion;
     public bool BrowseBusy { get => _browseBusy; private set { _browseBusy = value; OnChanged(); OnChanged(nameof(BrowseMessage)); } }
     public string BrowseError { get => _browseError; private set { _browseError = value; OnChanged(); OnChanged(nameof(BrowseMessage)); } }
-    public string BrowseMessage => BrowseBusy ? "正在加载短剧…" : BrowseError.Length > 0 ? BrowseError : Dramas.Count == 0 ? "没有找到短剧，请尝试其他分类、地区或关键词。" : "";
+    public string BrowseMessage => BrowseBusy
+        ? LocalizationService.T("正在加载短剧…", "Loading dramas…")
+        : BrowseError.Length > 0 ? BrowseError
+        : Dramas.Count == 0 ? LocalizationService.T("没有找到短剧，请尝试其他分类、地区或关键词。", "No dramas found. Try another category, region, or keyword.") : "";
     public bool HasMore { get => _hasMore; private set { _hasMore = value; OnChanged(); } }
     public bool ResultsMode { get => _resultsMode; private set { _resultsMode = value; OnChanged(); OnChanged(nameof(CanFilter)); } }
     public string ResultsTitle { get => _resultsTitle; private set { _resultsTitle = value; OnChanged(); } }
@@ -34,7 +37,9 @@ public sealed partial class MainViewModel
     public ObservableCollection<FilterGroupViewModel> FilterGroups { get; } = [];
     public string FilterStatus { get; private set; } = "";
     public int SelectedDramaCount => Dramas.Count(x => x.IsSelected);
-    public string SelectionSummary => $"已选择 {SelectedDramaCount} 部 · {Dramas.Where(x => x.IsSelected).Sum(x => x.EpisodeCount)} 集";
+    public string SelectionSummary => LocalizationService.IsEnglish
+        ? $"{SelectedDramaCount} selected · {Dramas.Where(x => x.IsSelected).Sum(x => x.EpisodeCount)} eps"
+        : $"已选择 {SelectedDramaCount} 部 · {Dramas.Where(x => x.IsSelected).Sum(x => x.EpisodeCount)} 集";
     public bool AnyDramaSelected => SelectedDramaCount > 0;
     public int QueueCount => QueueGroups.Count;
     public int BatchDownloadCount
@@ -61,7 +66,9 @@ public sealed partial class MainViewModel
         get => _allowRepeatDownloads;
         set { if (_allowRepeatDownloads == value) return; _allowRepeatDownloads = value; _settings.AllowRepeatDownloads = value; OnChanged(); PersistBatchSettings(); }
     }
-    public string AccountStatus => HasSavedSession ? "已保存 TikTok 会话" : "未保存有效 TikTok 会话";
+    public string AccountStatus => HasSavedSession
+        ? LocalizationService.T("已保存 TikTok 会话", "TikTok Session Saved")
+        : LocalizationService.T("未保存有效 TikTok 会话", "Not Signed In");
 
     private CatalogQuery CurrentQuery => new((CatalogShelf)SelectedShelf, SelectedRegion,
         FilterGroups.Where(x => !x.IsRelease).Select(x => x.Selected.Id).ToArray(),

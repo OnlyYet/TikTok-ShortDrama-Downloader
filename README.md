@@ -1,5 +1,9 @@
 # ShortDramaCN（短剧下载器中文版）
 
+<p align="center">
+  <strong>简体中文</strong> | <a href="README_EN.md">English</a>
+</p>
+
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6?logo=windows)
 ![Framework](https://img.shields.io/badge/.NET-8.0%20WPF-512BD4?logo=dotnet)
 ![Version](https://img.shields.io/badge/Version-1.0.2-brightgreen)
@@ -32,7 +36,7 @@
 
 ### 5. 账号会话与个性化设置
 - **WebView2 登录**：内置网页登录窗口，自动提取账号昵称/头像并导出供 `yt-dlp` 使用的 Netscape 格式 Cookie 文件，支持多账号切换与外部 Cookie 导入。
-- **环境诊断与主题**：支持会话连通性测试、工具链（`yt-dlp` / `FFmpeg`）状态检查、深色/浅色主题即时切换、缓存清理与恢复默认设置。
+- **环境诊断与个性化**：支持会话连通性测试、工具链（`yt-dlp` / `FFmpeg`）状态检查、深色/浅色主题与 **简体中文 / English 双语界面**即时切换、缓存清理与恢复默认设置。
 
 ---
 

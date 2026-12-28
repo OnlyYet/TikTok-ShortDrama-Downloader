@@ -10,7 +10,7 @@ public sealed partial class MainViewModel
     private int _storageGeneration;
     private Task _settingsSaveTask = Task.CompletedTask;
     private AccountProfile? _accountProfile;
-    private string _settingsMessage = "更改选项后自动保存。", _storageSummary = "尚未统计", _cacheSummary = "尚未统计";
+    private string _settingsMessage = LocalizationService.T("更改选项后自动保存。", "Changes are saved automatically."), _storageSummary = LocalizationService.T("尚未统计", "Not calculated"), _cacheSummary = LocalizationService.T("尚未统计", "Not calculated");
     public bool SettingsBusy { get => _settingsBusy; private set { _settingsBusy = value; OnChanged(); OnChanged(nameof(SettingsCanAct)); } }
     public bool SettingsCanAct => !SettingsBusy && !SessionChanging && _shutdownTask is null;
     public bool SessionChanging
@@ -28,19 +28,36 @@ public sealed partial class MainViewModel
     public string CacheSummary { get => _cacheSummary; private set { _cacheSummary = value; OnChanged(); } }
     public bool HasSavedSession => TikTokLoginService.HasValidSession(CookieFile);
     public bool HasNoSavedSession => !HasSavedSession;
-    public string AccountActionLabel => HasSavedSession ? "管理 TikTok 账号" : "点击登录 TikTok";
+    public string AccountActionLabel => HasSavedSession ? LocalizationService.T("管理 TikTok 账号", "Manage TikTok Account") : LocalizationService.T("点击登录 TikTok", "Sign in to TikTok");
     public string AccountDisplayName => HasSavedSession && _accountProfile is { } profile ? (string.IsNullOrWhiteSpace(profile.Nickname) ? profile.UniqueId : profile.Nickname) : AccountStatus;
     public string AccountHandle => HasSavedSession && !string.IsNullOrWhiteSpace(_accountProfile?.UniqueId) ? "@" + _accountProfile.UniqueId.TrimStart('@') : SessionDescription;
     public string? AccountAvatarUrl => HasSavedSession && !string.IsNullOrWhiteSpace(_accountProfile?.AvatarUrl) ? _accountProfile.AvatarUrl : null;
     public bool HasAccountAvatar => AccountAvatarUrl is not null;
-    public string SessionDescription => HasSavedSession ? "已保存本地登录会话；在线状态可通过会话测试确认。" : "登录后保存 Cookie，用于浏览、解析和下载。";
-    public string ParallelHint => $"每部同时下载 {MaxConcurrent} 集 · {MaxSeries} × {MaxConcurrent} = {MaxSeries * MaxConcurrent} 个下载（上限 16）";
+    public string SessionDescription => HasSavedSession ? LocalizationService.T("已保存本地登录会话；在线状态可通过会话测试确认。", "Local session saved; use Session Test to verify online status.") : LocalizationService.T("登录后保存 Cookie，用于浏览、解析和下载。", "Sign in to save cookies for browsing, parsing, and downloading.");
+    public string ParallelHint => LocalizationService.IsEnglish
+        ? $"{MaxConcurrent} episodes per drama · {MaxSeries} × {MaxConcurrent} = {MaxSeries * MaxConcurrent} total (max 16)"
+        : $"每部同时下载 {MaxConcurrent} 集 · {MaxSeries} × {MaxConcurrent} = {MaxSeries * MaxConcurrent} 个下载（上限 16）";
     public int MaxSeriesLimit => Math.Clamp(16 / Math.Max(1, MaxConcurrent), 1, 8);
     public int MaxConcurrentLimit => Math.Clamp(16 / Math.Max(1, MaxSeries), 1, 8);
     public bool DarkMode { get => _settings.DarkMode; set { if (_settings.DarkMode == value) return; _settings.DarkMode = value; ThemeService.Apply(value); OnChanged(); OnChanged(nameof(DarkThemeSelected)); OnChanged(nameof(LightMode)); foreach (var group in QueueGroups) group.Refresh(); SettingsChanged(); } }
     public bool DarkThemeSelected { get => DarkMode; set { if (value) DarkMode = true; } }
     public bool LightMode { get => !DarkMode; set { if (value) DarkMode = false; } }
-    public string AppVersion => "短剧下载器 · 中文独立版 " + (typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "1.0.0");
+    public string UiLanguage
+    {
+        get => LocalizationService.Normalize(_settings.Language);
+        set
+        {
+            var normalized = LocalizationService.Normalize(value);
+            if (string.Equals(_settings.Language, normalized, StringComparison.OrdinalIgnoreCase) && LocalizationService.CurrentLanguage == normalized) return;
+            _settings.Language = normalized;
+            LocalizationService.Apply(normalized);
+            RefreshLocalizedText();
+            SettingsChanged();
+        }
+    }
+    public bool ChineseLanguageSelected { get => !LocalizationService.IsEnglish; set { if (value) UiLanguage = "zh-CN"; } }
+    public bool EnglishLanguageSelected { get => LocalizationService.IsEnglish; set { if (value) UiLanguage = "en-US"; } }
+    public string AppVersion => LocalizationService.T("短剧下载器 · 开源版 ", "ShortDrama Downloader ") + (typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "1.0.0");
     public string? ThirdPartyNoticesPath => new[] { Path.Combine(AppContext.BaseDirectory, "licenses", "THIRD-PARTY-NOTICES.txt"), Path.Combine(AppContext.BaseDirectory, "THIRD-PARTY-NOTICES.txt") }.FirstOrDefault(File.Exists);
     public bool HasThirdPartyNotices => ThirdPartyNoticesPath is not null;
 
@@ -71,8 +88,18 @@ public sealed partial class MainViewModel
     }
     private async Task PersistSettingsChangeAsync()
     {
-        try { await SaveSettingsAsync(); SettingsMessage = "更改已自动保存。"; }
-        catch (Exception ex) { SettingsMessage = "保存设置失败：" + ex.Message; Status = SettingsMessage; }
+        try { await SaveSettingsAsync(); SettingsMessage = LocalizationService.T("更改已自动保存。", "Changes saved automatically."); }
+        catch (Exception ex) { SettingsMessage = LocalizationService.T("保存设置失败：", "Failed to save settings: ") + ex.Message; Status = SettingsMessage; }
+    }
+    private void RefreshLocalizedText()
+    {
+        PageTitle = LocalizedPageTitle(_selectedPage);
+        SettingsMessage = LocalizationService.T("更改选项后自动保存。", "Changes are saved automatically.");
+        foreach (var name in new[] { nameof(UiLanguage), nameof(ChineseLanguageSelected), nameof(EnglishLanguageSelected), nameof(AppVersion), nameof(ParallelHint), nameof(BrowseMessage), nameof(SelectionSummary), nameof(InputEmptyMessage), nameof(QueueSummary), nameof(RecoverySummary), nameof(QueueToolsMessage), nameof(LibrarySelectLabel), nameof(LibrarySortLabel), nameof(LibrarySummary), nameof(LibrarySelectionSummary) }) OnChanged(name);
+        NotifySettingsAccount();
+        RefreshQueueTools();
+        foreach (var group in QueueGroups) group.Refresh();
+        _ = RefreshSettingsPageAsync();
     }
     public Task FlushSettingsAsync() => _settingsSaveTask;
     private void NotifySettingsAccount()
@@ -82,14 +109,14 @@ public sealed partial class MainViewModel
     }
     private void NotifySettingsProperties()
     {
-        foreach (var name in new[] { nameof(Settings), nameof(DownloadFolder), nameof(LibraryRoot), nameof(YtDlpPath), nameof(FfmpegPath), nameof(CookieFile), nameof(Quality), nameof(Codec), nameof(MaxConcurrent), nameof(MaxSeries), nameof(MaxSeriesLimit), nameof(MaxConcurrentLimit), nameof(ParallelHint), nameof(DarkMode), nameof(DarkThemeSelected), nameof(LightMode), nameof(SelectedShelf), nameof(SelectedRegion), nameof(CanFilter), nameof(HasThirdPartyNotices) }) OnChanged(name);
+        foreach (var name in new[] { nameof(Settings), nameof(DownloadFolder), nameof(LibraryRoot), nameof(YtDlpPath), nameof(FfmpegPath), nameof(CookieFile), nameof(Quality), nameof(Codec), nameof(MaxConcurrent), nameof(MaxSeries), nameof(MaxSeriesLimit), nameof(MaxConcurrentLimit), nameof(ParallelHint), nameof(DarkMode), nameof(DarkThemeSelected), nameof(LightMode), nameof(UiLanguage), nameof(ChineseLanguageSelected), nameof(EnglishLanguageSelected), nameof(AppVersion), nameof(SelectedShelf), nameof(SelectedRegion), nameof(CanFilter), nameof(HasThirdPartyNotices) }) OnChanged(name);
         NotifySettingsAccount();
     }
     public async Task RefreshSettingsPageAsync()
     {
         NotifySettingsAccount();
         var generation = ++_storageGeneration;
-        StorageSummary = "正在统计…";
+        StorageSummary = LocalizationService.T("正在统计…", "Calculating…");
         var libraryRoot = LibraryRoot; var downloadRoot = DownloadFolder;
         try
         {
@@ -100,10 +127,14 @@ public sealed partial class MainViewModel
                 return (Count: items.Count, Episodes: items.Sum(i => i.EpisodeCount), Bytes: items.Sum(i => i.Bytes), Cache: bytes);
             });
             if (generation != _storageGeneration) return;
-            StorageSummary = result.Count == 0 ? "还没有下载内容" : $"{result.Count} 部短剧 · {result.Episodes} 集 · {LibraryItem.FormatBytes(result.Bytes)}";
-            CacheSummary = "临时预览与应用日志 · " + LibraryItem.FormatBytes(result.Cache);
+            StorageSummary = result.Count == 0
+                ? LocalizationService.T("还没有下载内容", "No downloads yet")
+                : (LocalizationService.IsEnglish
+                    ? $"{result.Count} dramas · {result.Episodes} eps · {LibraryItem.FormatBytes(result.Bytes)}"
+                    : $"{result.Count} 部短剧 · {result.Episodes} 集 · {LibraryItem.FormatBytes(result.Bytes)}");
+            CacheSummary = LocalizationService.T("临时预览与应用日志 · ", "Temp previews & logs · ") + LibraryItem.FormatBytes(result.Cache);
         }
-        catch (Exception ex) { if (generation == _storageGeneration) { StorageSummary = "统计失败"; SettingsMessage = "读取存储信息失败：" + ex.Message; } }
+        catch (Exception ex) { if (generation == _storageGeneration) { StorageSummary = LocalizationService.T("统计失败", "Failed"); SettingsMessage = LocalizationService.T("读取存储信息失败：", "Failed to read storage info: ") + ex.Message; } }
     }
     public async Task ClearSettingsCacheAsync()
     {
@@ -170,7 +201,7 @@ public sealed partial class MainViewModel
             DownloadQueueService.PinEpisodeFolders(Jobs, DownloadFolder);
             var defaults = new AppSettings { YtDlpPath = EnvironmentService.FindBundledTool("yt-dlp.exe") ?? "", FfmpegPath = EnvironmentService.FindBundledTool("ffmpeg.exe") ?? "" };
             foreach (var property in typeof(AppSettings).GetProperties()) property.SetValue(_settings, property.GetValue(defaults));
-            _nativeProvider.SetCookieFile(""); ThemeService.Apply(true); foreach (var group in QueueGroups) group.Refresh(); NotifySettingsProperties();
+            _nativeProvider.SetCookieFile(""); ThemeService.Apply(true); LocalizationService.Apply(_settings.Language); foreach (var group in QueueGroups) group.Refresh(); NotifySettingsProperties();
             await SaveSettingsAsync(); await RefreshSettingsPageAsync();
             SettingsMessage = "已恢复默认设置，下载视频、封面、简介和队列记录均保留。"; Status = SettingsMessage; return true;
         }

@@ -20,8 +20,11 @@ public sealed partial class MainViewModel
     public bool InputCanDownloadAll => InputShowBatchBar && InputCanSubmit;
     public string InputStatus => _inputStatus;
     public string InputBatchSummary => _inputBatchSummary;
-    public string InputEmptyMessage => InputBusy ? "正在查找短剧，请稍候…" :
-        "搜索短剧名称，或粘贴 TikTok 短剧、视频或用户主页链接。\n点击海报选择集数和预览；点击右上角下载按钮可下载整剧。\n多个链接可分行粘贴，按 Enter 开始，Shift+Enter 换行。";
+    public string InputEmptyMessage => InputBusy
+        ? LocalizationService.T("正在查找短剧，请稍候…", "Searching dramas, please wait…")
+        : LocalizationService.T(
+            "搜索短剧名称，或粘贴 TikTok 短剧、视频或用户主页链接。\n点击海报选择集数和预览；点击右上角下载按钮可下载整剧。\n多个链接可分行粘贴，按 Enter 开始，Shift+Enter 换行。",
+            "Search by drama title, or paste TikTok drama, video, or profile links.\nClick a poster to pick episodes and preview; click the top-right download button for the full series.\nPaste multiple links on separate lines. Press Enter to start, Shift+Enter for a new line.");
 
     public void ShowInputMessage(string message)
     {

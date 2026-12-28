@@ -2,14 +2,14 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
-        Icon="/Assets/AppIcon.ico" Title="TikTok 登录" Width="1080" Height="760" WindowStartupLocation="CenterOwner">
+        Icon="/Assets/AppIcon.ico" Title="{DynamicResource Str.LoginTitle}" Width="1080" Height="760" WindowStartupLocation="CenterOwner">
   <Grid Background="{DynamicResource Bg}">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <DockPanel Margin="18,14">
-      <StackPanel Orientation="Horizontal" DockPanel.Dock="Right"><Button x:Name="SaveButton" Content="保存 Cookie" Style="{StaticResource PrimaryButton}" Click="Save_Click"/><Button Content="关闭" Width="70" Margin="8,0,0,0" Click="Close_Click"/></StackPanel>
-      <StackPanel><TextBlock Text="TikTok 账号登录" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="登录后 Cookie 仅保存在本机，用于 yt-dlp 访问需要登录的内容。" Foreground="{DynamicResource Muted}" Margin="0,5,0,0"/></StackPanel>
+      <StackPanel Orientation="Horizontal" DockPanel.Dock="Right"><Button x:Name="SaveButton" Content="{DynamicResource Str.SaveCookie}" Style="{StaticResource PrimaryButton}" Click="Save_Click"/><Button Content="{DynamicResource Str.Close}" Width="70" Margin="8,0,0,0" Click="Close_Click"/></StackPanel>
+      <StackPanel><TextBlock Text="{DynamicResource Str.LoginHeader}" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="{DynamicResource Str.LoginHint}" Foreground="{DynamicResource Muted}" Margin="0,5,0,0"/></StackPanel>
     </DockPanel>
     <wv2:WebView2 x:Name="Browser" Grid.Row="1" Margin="14"/>
-    <TextBlock x:Name="StatusText" Grid.Row="2" Text="正在准备浏览器…" Foreground="{DynamicResource Muted}" Margin="18,0,18,14"/>
+    <TextBlock x:Name="StatusText" Grid.Row="2" Text="{DynamicResource Str.PreparingBrowser}" Foreground="{DynamicResource Muted}" Margin="18,0,18,14"/>
   </Grid>
 </Window>

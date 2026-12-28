@@ -7,9 +7,9 @@ namespace ShortDramaCN.Services;
 
 public sealed record LibraryEpisode(int Number, string Id, string Path, long Bytes, bool Healthy)
 {
-    public string Label => Number == int.MaxValue ? System.IO.Path.GetFileName(Path) : $"第 {Number:00} 集";
+    public string Label => Number == int.MaxValue ? System.IO.Path.GetFileName(Path) : (LocalizationService.IsEnglish ? $"Ep {Number:00}" : $"第 {Number:00} 集");
     public string SizeText => LibraryItem.FormatBytes(Bytes);
-    public string StateText => Bytes == 0 ? "空文件" : Healthy ? SizeText : SizeText + " · 可能未完成";
+    public string StateText => Bytes == 0 ? LocalizationService.T("空文件", "Empty") : Healthy ? SizeText : SizeText + LocalizationService.T(" · 可能未完成", " · May be incomplete");
 }
 
 public sealed record LibraryItem(string Name, string Folder, int EpisodeCount, DateTime Updated, long Bytes) : INotifyPropertyChanged
@@ -33,12 +33,14 @@ public sealed record LibraryItem(string Name, string Folder, int EpisodeCount, D
     public bool MaybeIncomplete => TotalEpisodes > EpisodeCount;
     public bool IsSelected { get => _isSelected; set { if (_isSelected == value) return; _isSelected = value; PropertyChanged?.Invoke(this, new(nameof(IsSelected))); } }
     public string ProgressText => TotalEpisodes > 0 ? $"{EpisodeCount}/{TotalEpisodes}" : EpisodeCount.ToString();
-    public string CardMeta => $"{ProgressText} 集 · {FormatBytes(Bytes)}";
-    public string Summary => $"{CardMeta} · 更新于 {Updated:yyyy-MM-dd HH:mm}";
-    public string DetailMeta => CardMeta + (Views > 0 ? $" · {FormatViews(Views)}次播放" : "") + (DateText.Length > 0 ? " · " + DateText : "");
-    public string DateText { get { try { return CreateTime > 0 ? DateTimeOffset.FromUnixTimeSeconds(CreateTime).LocalDateTime.ToString("yyyy年M月") : ""; } catch (ArgumentOutOfRangeException) { return ""; } } }
+    public string CardMeta => LocalizationService.IsEnglish ? $"{ProgressText} eps · {FormatBytes(Bytes)}" : $"{ProgressText} 集 · {FormatBytes(Bytes)}";
+    public string Summary => LocalizationService.IsEnglish ? $"{CardMeta} · Updated {Updated:yyyy-MM-dd HH:mm}" : $"{CardMeta} · 更新于 {Updated:yyyy-MM-dd HH:mm}";
+    public string DetailMeta => CardMeta + (Views > 0 ? (LocalizationService.IsEnglish ? $" · {FormatViews(Views)} views" : $" · {FormatViews(Views)}次播放") : "") + (DateText.Length > 0 ? " · " + DateText : "");
+    public string DateText { get { try { return CreateTime > 0 ? DateTimeOffset.FromUnixTimeSeconds(CreateTime).LocalDateTime.ToString(LocalizationService.IsEnglish ? "yyyy-MM" : "yyyy年M月") : ""; } catch (ArgumentOutOfRangeException) { return ""; } } }
     public event PropertyChangedEventHandler? PropertyChanged;
-    public static string FormatViews(long n) => n >= 100_000_000 ? $"{n / 100_000_000d:0.#}亿" : n >= 10_000 ? $"{n / 10_000d:0.#}万" : n.ToString();
+    public static string FormatViews(long n) => LocalizationService.IsEnglish
+        ? (n >= 1_000_000_000 ? $"{n / 1_000_000_000d:0.#}B" : n >= 1_000_000 ? $"{n / 1_000_000d:0.#}M" : n >= 1_000 ? $"{n / 1_000d:0.#}K" : n.ToString())
+        : (n >= 100_000_000 ? $"{n / 100_000_000d:0.#}亿" : n >= 10_000 ? $"{n / 10_000d:0.#}万" : n.ToString());
     public static string FormatBytes(long n)
     {
         var units = new[] { "B", "KB", "MB", "GB", "TB" }; var value = (double)Math.Max(n, 0); var unit = 0;

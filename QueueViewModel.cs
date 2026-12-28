@@ -30,18 +30,28 @@ public sealed class QueueGroupViewModel(string dramaId) : INotifyPropertyChanged
             if (qualities.Length == 0) return "";
             var range = qualities.Length == 1 ? qualities[0] : $"{qualities[0]}–{qualities[^1]}";
             var requested = Jobs.FirstOrDefault()?.Quality ?? "";
-            return requested.Length == 0 || requested == "best" || qualities.Contains(requested) ? range : $"{range}（{requested} 未提供）";
+            return requested.Length == 0 || requested == "best" || qualities.Contains(requested) ? range : LocalizationService.IsEnglish ? $"{range} ({requested} unavailable)" : $"{range}（{requested} 未提供）";
         }
     }
-    public string MetaLine => (Jobs.All(j => j.Kind != JobKind.Episode) ? string.Join(" / ", Jobs.Select(j => j.OperationLabel).Distinct()) : $"{Completed} / {Total} 集") + $" · {Progress:0}%" + (QualitySummary.Length > 0 ? " · " + QualitySummary : "");
+    public string MetaLine => (Jobs.All(j => j.Kind != JobKind.Episode) ? string.Join(" / ", Jobs.Select(j => j.OperationLabel).Distinct()) : (LocalizationService.IsEnglish ? $"{Completed} / {Total} eps" : $"{Completed} / {Total} 集")) + $" · {Progress:0}%" + (QualitySummary.Length > 0 ? " · " + QualitySummary : "");
     public string StateText => Jobs.FirstOrDefault(j => j.State == JobState.Merging) is { } merging ? merging.StateText
-        : Jobs.Any(j => j.State == JobState.Downloading) ? "下载中" : IsDone ? "已完成"
-        : Jobs.Any(j => j.State == JobState.Paused) ? "等待恢复"
-        : Jobs.Any(j => j.State == JobState.Queued) ? "排队中"
-        : Jobs.Any(j => j.State == JobState.Canceled) ? "已取消" : "失败";
-    public string StateColor => (ThemeService.IsDark, StateText) switch { (true, "已完成") => "#6DE1B5", (false, "已完成") => "#087D56", (true, "失败") => "#FF7887", (false, "失败") => "#BC243A", (true, "下载中" or "合并中" or "转码中") => "#FF75A1", (false, "下载中" or "合并中" or "转码中") => "#BC285D", (false, _) => "#626574", _ => "#B6B6C0" };
+        : Jobs.Any(j => j.State == JobState.Downloading) ? LocalizationService.T("下载中", "Downloading") : IsDone ? LocalizationService.T("已完成", "Done")
+        : Jobs.Any(j => j.State == JobState.Paused) ? LocalizationService.T("等待恢复", "Paused")
+        : Jobs.Any(j => j.State == JobState.Queued) ? LocalizationService.T("排队中", "Queued")
+        : Jobs.Any(j => j.State == JobState.Canceled) ? LocalizationService.T("已取消", "Canceled") : LocalizationService.T("失败", "Failed");
+    public string StateColor
+    {
+        get
+        {
+            var dark = ThemeService.IsDark;
+            if (IsDone) return dark ? "#6DE1B5" : "#087D56";
+            if (Jobs.Any(j => j.State is JobState.Downloading or JobState.Merging)) return dark ? "#FF75A1" : "#BC285D";
+            if (!Jobs.Any(j => j.State is JobState.Paused or JobState.Queued or JobState.Canceled)) return dark ? "#FF7887" : "#BC243A";
+            return dark ? "#B6B6C0" : "#626574";
+        }
+    }
     public string ActivityText => string.Join(" · ", Jobs.Where(j => j.State is JobState.Downloading or JobState.Merging)
-        .Select(j => $"{j.OperationLabel} {j.Speed}" + (string.IsNullOrWhiteSpace(j.Eta) ? "" : $" 剩余 {j.Eta}")).Take(2));
+        .Select(j => $"{j.OperationLabel} {j.Speed}" + (string.IsNullOrWhiteSpace(j.Eta) ? "" : (LocalizationService.IsEnglish ? $" ETA {j.Eta}" : $" 剩余 {j.Eta}"))).Take(2));
     public void Add(DownloadJob job) { Jobs.Add(job); job.PropertyChanged += JobChanged; Refresh(); }
     public void Remove(DownloadJob job) { job.PropertyChanged -= JobChanged; Jobs.Remove(job); Refresh(); }
     private void JobChanged(object? sender, PropertyChangedEventArgs e)
@@ -66,8 +76,10 @@ public sealed partial class MainViewModel
     public bool QueueCanAct => !QueueBusy && !SessionChanging;
     public bool QueueEmpty => QueueGroups.Count == 0;
     public bool HasRecoveredQueue => Jobs.Any(j => j.State == JobState.Paused);
-    public string RecoverySummary => $"有 {Jobs.Count(j => j.State == JobState.Paused)} 集、{Jobs.Where(j => j.State == JobState.Paused).Select(j => j.DramaId).Distinct().Count()} 部短剧尚未完成，是否继续下载？";
-    public string QueueSummary => $"{QueueGroups.Count} 部短剧";
+    public string RecoverySummary => LocalizationService.IsEnglish
+        ? $"{Jobs.Count(j => j.State == JobState.Paused)} episodes across {Jobs.Where(j => j.State == JobState.Paused).Select(j => j.DramaId).Distinct().Count()} dramas are unfinished. Resume downloading?"
+        : $"有 {Jobs.Count(j => j.State == JobState.Paused)} 集、{Jobs.Where(j => j.State == JobState.Paused).Select(j => j.DramaId).Distinct().Count()} 部短剧尚未完成，是否继续下载？";
+    public string QueueSummary => LocalizationService.IsEnglish ? $"{QueueGroups.Count} dramas" : $"{QueueGroups.Count} 部短剧";
     public string QueueToolsMessage => _queueToolsMessage;
     public bool QueueToolsMissing => !string.IsNullOrEmpty(_queueToolsMessage);
     private void QueueJobsChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -113,7 +125,9 @@ public sealed partial class MainViewModel
         var missing = new List<string>();
         if (!check.YtDlpReady) missing.Add("yt-dlp");
         if (!check.FfmpegReady) missing.Add("FFmpeg");
-        _queueToolsMessage = missing.Count == 0 ? "" : "下载工具未就绪：" + string.Join("、", missing) + "。请在设置中选择工具路径。";
+        _queueToolsMessage = missing.Count == 0 ? "" : LocalizationService.IsEnglish
+            ? "Missing download tools: " + string.Join(", ", missing) + ". Please configure tool paths in Settings."
+            : "下载工具未就绪：" + string.Join("、", missing) + "。请在设置中选择工具路径。";
         OnChanged(nameof(QueueToolsMessage)); OnChanged(nameof(QueueToolsMissing));
     }
     public async Task ResumeRecoveredAsync()

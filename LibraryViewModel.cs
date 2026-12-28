@@ -16,11 +16,20 @@ public sealed partial class MainViewModel
     public bool LibraryBusy { get => _libraryBusy; private set { _libraryBusy = value; NotifyLibraryState(); } }
     public bool LibraryCanAct => !LibraryBusy && !_libraryBatchRepair && !SessionChanging && _shutdownTask is null;
     public bool LibraryEmpty => LibraryItems.Count == 0;
-    public string LibrarySelectLabel => LibrarySelectMode ? "完成" : "选择";
-    public string LibrarySortLabel => "排序：" + (_librarySort switch { 0 => "最新", 1 => "最旧", 2 => "播放量", 3 => "总集数", _ => "名称 A–Z" });
-    public string LibrarySummary => LibraryItems.Count == 0 ? "" : $"{LibraryItems.Count} 部 · {LibraryItems.Sum(i => i.EpisodeCount)} 集 · {LibraryItem.FormatBytes(LibraryItems.Sum(i => i.Bytes))}";
+    public string LibrarySelectLabel => LibrarySelectMode ? LocalizationService.T("完成", "Done") : LocalizationService.T("选择", "Select");
+    public string LibrarySortLabel => LocalizationService.T("排序：", "Sort: ") + (_librarySort switch
+    {
+        0 => LocalizationService.T("最新", "Newest"),
+        1 => LocalizationService.T("最旧", "Oldest"),
+        2 => LocalizationService.T("播放量", "Views"),
+        3 => LocalizationService.T("总集数", "Episodes"),
+        _ => LocalizationService.T("名称 A–Z", "Name A–Z")
+    });
+    public string LibrarySummary => LibraryItems.Count == 0 ? "" : (LocalizationService.IsEnglish
+        ? $"{LibraryItems.Count} dramas · {LibraryItems.Sum(i => i.EpisodeCount)} eps · {LibraryItem.FormatBytes(LibraryItems.Sum(i => i.Bytes))}"
+        : $"{LibraryItems.Count} 部 · {LibraryItems.Sum(i => i.EpisodeCount)} 集 · {LibraryItem.FormatBytes(LibraryItems.Sum(i => i.Bytes))}");
     public int LibrarySelectedCount => LibraryItems.Count(i => i.IsSelected);
-    public string LibrarySelectionSummary => $"已选择 {LibrarySelectedCount} 部";
+    public string LibrarySelectionSummary => LocalizationService.IsEnglish ? $"{LibrarySelectedCount} selected" : $"已选择 {LibrarySelectedCount} 部";
     public string LibraryMessage { get => _libraryMessage; private set { _libraryMessage = value; OnChanged(); Status = value; } }
     public string LibraryRoot => string.IsNullOrWhiteSpace(_settings.LibraryFolder) ? _settings.DownloadFolder : _settings.LibraryFolder;
 

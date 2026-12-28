@@ -15,7 +15,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     private readonly MediaLibraryService _library = new();
     private DownloadQueueService? _queue;
     private AppSettings _settings = new();
-    private string _keyword = "", _input = "", _status = "准备就绪", _pageTitle = "发现短剧", _selectedPage = "发现";
+    private string _keyword = "", _input = "", _status = LocalizationService.T("准备就绪", "Ready"), _pageTitle = LocalizationService.T("发现短剧", "Discover"), _selectedPage = "发现";
     private LibraryItem? _selectedLibrary;
 
     public MainViewModel(SettingsStore? store = null, string? previewRoot = null)
@@ -35,7 +35,15 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     public string Input { get => _input; set { _input = value; OnChanged(); } }
     public string Status { get => _status; set { _status = value; OnChanged(); } }
     public string PageTitle { get => _pageTitle; set { _pageTitle = value; OnChanged(); } }
-    public string SelectedPage { get => _selectedPage; set { _selectedPage = value; PageTitle = value switch { "发现" => "发现短剧", "下载" => "解析与下载", "队列" => "下载队列", "媒体库" => "我的媒体库", _ => "设置" }; OnChanged(); } }
+    public string SelectedPage { get => _selectedPage; set { _selectedPage = value; PageTitle = LocalizedPageTitle(value); OnChanged(); } }
+    private static string LocalizedPageTitle(string page) => page switch
+    {
+        "发现" => LocalizationService.T("发现短剧", "Discover"),
+        "下载" => LocalizationService.T("解析与下载", "Parse & Download"),
+        "队列" => LocalizationService.T("下载队列", "Download Queue"),
+        "媒体库" => LocalizationService.T("我的媒体库", "My Library"),
+        _ => LocalizationService.T("设置", "Settings")
+    };
     public LibraryItem? SelectedLibrary { get => _selectedLibrary; set { _selectedLibrary = value; OnChanged(); } }
     public AppSettings Settings => _settings;
     public string DownloadFolder { get => _settings.DownloadFolder; set { if (_settings.DownloadFolder == value) return; DownloadQueueService.PinEpisodeFolders(Jobs, _settings.DownloadFolder); _settings.DownloadFolder = value; OnChanged(); OnChanged(nameof(LibraryRoot)); SettingsChanged(); } }
@@ -60,6 +68,8 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         _settings.FfmpegPath = ExistingOrDefault(_settings.FfmpegPath, EnvironmentService.FindBundledTool("ffmpeg.exe"));
         NormalizeSettings();
         ThemeService.Apply(_settings.DarkMode);
+        LocalizationService.Apply(_settings.Language);
+        PageTitle = LocalizedPageTitle(_selectedPage);
         _nativeProvider.SetCookieFile(_settings.CookieFile);
         OnChanged(nameof(Settings)); OnChanged(nameof(DownloadFolder)); OnChanged(nameof(YtDlpPath)); OnChanged(nameof(FfmpegPath)); OnChanged(nameof(CookieFile)); OnChanged(nameof(Quality)); OnChanged(nameof(Codec)); OnChanged(nameof(MaxConcurrent));
         foreach (var j in await _store.LoadQueueAsync()) Jobs.Add(j);
@@ -135,7 +145,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     }
 
     public async Task SaveSettingsAsync()
-    { NormalizeSettings(); await _store.SaveSettingsAsync(_settings); RefreshQueueTools(); _queue?.SettingsUpdated(); Status = "设置已自动保存。"; }
+    { NormalizeSettings(); await _store.SaveSettingsAsync(_settings); RefreshQueueTools(); _queue?.SettingsUpdated(); Status = LocalizationService.T("设置已自动保存。", "Settings saved automatically."); }
     public void BrowseFor(string target)
     {
         if (target == "cookie" && !CanChangeSession()) return;
